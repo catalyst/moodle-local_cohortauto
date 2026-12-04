@@ -29,7 +29,8 @@ global $USER;
 require_once($CFG->dirroot . '/user/profile/lib.php');
 require_once($CFG->dirroot . '/local/cohortauto/lib.php');
 
-if ($hassiteconfig) { // Needs this condition or there is error on login page.
+// Needs this condition or there is error on login page.
+if ($hassiteconfig) {
     // Add view and convert to "Site administration - Users - Accounts" section.
     $ADMIN->add('accounts', new admin_externalpage(
         'cohortautotool',
