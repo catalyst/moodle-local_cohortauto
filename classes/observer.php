@@ -40,7 +40,7 @@ class local_cohortauto_observer {
         require_once($CFG->dirroot . '/local/cohortauto/lib.php');
         $eventdata = $event->get_data();
         $handler = new local_cohortauto_handler();
-        if ($user = $DB->get_record('user', array('id' => $eventdata['relateduserid']))) {
+        if ($user = $DB->get_record('user', ['id' => $eventdata['relateduserid']])) {
             $handler->user_profile_hook($user);
         }
     }
@@ -54,7 +54,7 @@ class local_cohortauto_observer {
         require_once($CFG->dirroot . '/local/cohortauto/lib.php');
         $eventdata = $event->get_data();
         $handler = new local_cohortauto_handler();
-        if ($user = $DB->get_record('user', array('id' => $eventdata['relateduserid']))) {
+        if ($user = $DB->get_record('user', ['id' => $eventdata['relateduserid']])) {
             $handler->user_profile_hook($user);
         }
     }

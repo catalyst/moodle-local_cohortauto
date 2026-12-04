@@ -24,7 +24,7 @@
 
 define('CLI_SCRIPT', true);
 
-require(__DIR__.'/../../../config.php');
+require(__DIR__ . '/../../../config.php');
 global $CFG, $DB;
 require_once($CFG->libdir . '/adminlib.php');
 require_once($CFG->libdir . '/clilib.php');
@@ -39,9 +39,9 @@ require_once($CFG->dirroot . '/local/cohortauto/lib.php');
 
 $handler = new local_cohortauto_handler();
 $debugonsync = get_config('local_cohortauto', 'debugonsync');
-$users = $DB->get_recordset('user', array('deleted' => 0));
+$users = $DB->get_recordset('user', ['deleted' => 0]);
 // DB caching means the repeat query for counting is very low cost.
-$usercount = $DB->count_records('user', array('deleted' => 0));
+$usercount = $DB->count_records('user', ['deleted' => 0]);
 
 cli_writeln(get_string('cli_sync_users_begin', 'local_cohortauto'));
 

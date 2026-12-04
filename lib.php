@@ -37,9 +37,9 @@ require_once($CFG->dirroot . '/cohort/lib.php');
  * @return array Cleaned array created from $data
  */
 function cohortauto_prepare_profile_data($data, $replaceempty = 'EMPTY') {
-    $reject = array('ajax_updatable_user_prefs', 'sesskey', 'preference', 'editing', 'access', 'message_lastpopup', 'enrol');
+    $reject = ['ajax_updatable_user_prefs', 'sesskey', 'preference', 'editing', 'access', 'message_lastpopup', 'enrol'];
     if (is_array($data) || is_object($data)) {
-        $newdata = array();
+        $newdata = [];
         foreach ($data as $key => $val) {
             if (!in_array($key, $reject)) {
                 if (is_array($val) || is_object($val)) {
@@ -133,7 +133,7 @@ class local_cohortauto_handler {
         $this->config = get_config(self::COMPONENT_NAME);
         Mustache_Autoloader::register();
 
-        $this->mustache = new Mustache_Engine;
+        $this->mustache = new Mustache_Engine();
     }
 
     /**
@@ -168,13 +168,13 @@ class local_cohortauto_handler {
             $config->allowedemaildomains = '';
         }
         // Save settings.
-        set_config('mainrule_fld',          $config->mainrule_fld,         self::COMPONENT_NAME);
-        set_config('secondrule_fld',        $config->secondrule_fld,       self::COMPONENT_NAME);
-        set_config('replace_arr',           $config->replace_arr,          self::COMPONENT_NAME);
-        set_config('delim',                 $config->delim,                self::COMPONENT_NAME);
-        set_config('donttouchusers',        $config->donttouchusers,       self::COMPONENT_NAME);
-        set_config('enableunenrol',         $config->enableunenrol,        self::COMPONENT_NAME);
-        set_config('allowedemaildomains',   $config->allowedemaildomains,  self::COMPONENT_NAME);
+        set_config('mainrule_fld', $config->mainrule_fld, self::COMPONENT_NAME);
+        set_config('secondrule_fld', $config->secondrule_fld, self::COMPONENT_NAME);
+        set_config('replace_arr', $config->replace_arr, self::COMPONENT_NAME);
+        set_config('delim', $config->delim, self::COMPONENT_NAME);
+        set_config('donttouchusers', $config->donttouchusers, self::COMPONENT_NAME);
+        set_config('enableunenrol', $config->enableunenrol, self::COMPONENT_NAME);
+        set_config('allowedemaildomains', $config->allowedemaildomains, self::COMPONENT_NAME);
 
         return true;
     }
@@ -249,16 +249,16 @@ class local_cohortauto_handler {
         }
 
         // Get cohorts.
-        $params = array(
+        $params = [
             'contextid' => $context->id,
-        );
+        ];
         if ($this->config->enableunenrol == 1) {
             $params['component'] = self::COMPONENT_NAME;
         };
 
         $cohorts = $DB->get_records('cohort', $params);
 
-        $cohortslist = array();
+        $cohortslist = [];
         foreach ($cohorts as $cohort) {
             $cohortslist[$cohort->id] = strip_tags("$cohort->name");
         }
@@ -269,15 +269,15 @@ class local_cohortauto_handler {
         $userprofiledata = cohortauto_prepare_profile_data($user, $this->config->secondrule_fld);
 
         if (empty($userprofiledata['email'])) {
-            $userprofiledata['email'] = array(
+            $userprofiledata['email'] = [
                 'full' => '',
                 'username' => '',
                 'domain' => '',
                 'rootdomain' => '',
-            );
+            ];
         } else {
             // Additional values for email.
-            list($emailusername, $emaildomain) = explode("@", $userprofiledata['email']);
+            [$emailusername, $emaildomain] = explode("@", $userprofiledata['email']);
 
             // Email root domain.
             $emaildomainarray = explode('.', $emaildomain);
@@ -287,34 +287,34 @@ class local_cohortauto_handler {
             } else {
                 $emailrootdomain = $emaildomain;
             }
-            $userprofiledata['email'] = array(
+            $userprofiledata['email'] = [
                 'full' => $userprofiledata['email'],
                 'username' => $emailusername,
                 'domain' => $emaildomain,
-                'rootdomain' => $emailrootdomain
-            );
+                'rootdomain' => $emailrootdomain,
+            ];
         }
 
         // Set delimiter in use.
         $delimiter = $this->config->delim;
-        $delim = strtr($delimiter, array('CR+LF' => chr(13).chr(10), 'CR' => chr(13), 'LF' => chr(10)));
+        $delim = strtr($delimiter, ['CR+LF' => chr(13) . chr(10), 'CR' => chr(13), 'LF' => chr(10)]);
 
         // Calculate cohort names for user.
         $replacementstemplate = $this->config->replace_arr;
 
-        $replacements = array();
+        $replacements = [];
         if (!empty($replacementstemplate)) {
             $replacementsarray = explode($delim, $replacementstemplate);
             foreach ($replacementsarray as $replacement) {
-                list($key, $val) = explode("|", $replacement);
+                [$key, $val] = explode("|", $replacement);
                 $replacements[$key] = $val;
             };
         };
 
         // Generate cohort array.
         $mainrule = $this->config->mainrule_fld;
-        $mainrulearray = array();
-        $templates = array();
+        $mainrulearray = [];
+        $templates = [];
         if (!empty($mainrule)) {
             $mainrulearray = explode($delim, $mainrule);
         } else {
@@ -362,14 +362,14 @@ class local_cohortauto_handler {
                         );
                     }
                     $userprofiledata[$splitparams['fldkey'] . "_$key"] = $val;
-                    $templates[] = strtr($item, array("{$splitparams['full']}" => "{{ " . $splitparams['fldkey'] . "_$key }}"));
+                    $templates[] = strtr($item, ["{$splitparams['full']}" => "{{ " . $splitparams['fldkey'] . "_$key }}"]);
                 }
             } else {
                 $templates[] = $item;
             }
         }
 
-        $processed = array();
+        $processed = [];
         $defaultvisibility = $this->config->visible;
         // Moved here for performance.
         $tolowercase = isset($this->config->lowercase) && !empty($this->config->lowercase);
@@ -392,14 +392,14 @@ class local_cohortauto_handler {
             if ($user->suspended != 1) {
                 $cid = array_search($cohortname, $cohortslist);
                 if ($cid !== false) {
-                    if (!$DB->record_exists('cohort_members', array('cohortid' => $cid, 'userid' => $user->id))) {
+                    if (!$DB->record_exists('cohort_members', ['cohortid' => $cid, 'userid' => $user->id])) {
                         cohort_add_member($cid, $user->id);
                     };
                 } else {
                     // Cohort with this name does not exist, so create a new one.
                     $newcohort = new stdClass();
                     $newcohort->name = $cohortname;
-                    $newcohort->description = "created ".date("d-m-Y");
+                    $newcohort->description = "created " . date("d-m-Y");
                     $newcohort->contextid = $context->id;
                     $newcohort->idnumber = '';
                     $newcohort->visible = $defaultvisibility;
@@ -423,10 +423,10 @@ class local_cohortauto_handler {
                       FROM {cohort} c
                       JOIN {cohort_members} cm ON cm.cohortid = c.id
                     WHERE c.component = :component AND cm.userid = :userid";
-            $params = array(
+            $params = [
                 'component' => self::COMPONENT_NAME,
                 'userid' => $uid,
-            );
+            ];
             $incohorts = $DB->get_records_sql($sql, $params);
 
             foreach ($incohorts as $target) {
