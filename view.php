@@ -34,8 +34,8 @@ require_capability('moodle/cohort:view', $context, $USER->id);
 
 $cid = optional_param('cid', 0, PARAM_INT);
 
-$cohorts = $DB->get_records('cohort', array('contextid' => $context->id), 'name ASC');
-$selectoptions = '<option default value="0">'.get_string('selectcohort', 'local_cohortauto').'</option>';
+$cohorts = $DB->get_records('cohort', ['contextid' => $context->id], 'name ASC');
+$selectoptions = '<option default value="0">' . get_string('selectcohort', 'local_cohortauto') . '</option>';
 
 foreach ($cohorts as $cohort) {
     $cohortid = $cohort->id;
@@ -50,18 +50,18 @@ $sql = "SELECT u.id AS uid, $fullname AS usrname
           JOIN {user} AS u ON u.id = cm.userid
         WHERE cm.cohortid = ? ORDER BY usrname";
 
-$userlist = $DB->get_records_sql($sql, array($cid));
+$userlist = $DB->get_records_sql($sql, [$cid]);
 $total = 0;
 
-$head = array(get_string('username', 'local_cohortauto'), get_string('link', 'local_cohortauto'));
-$data = array();
+$head = [get_string('username', 'local_cohortauto'), get_string('link', 'local_cohortauto')];
+$data = [];
 
 if (empty($userlist)) {
-    $data[] = array(get_string('emptycohort', 'local_cohortauto'), '');
+    $data[] = [get_string('emptycohort', 'local_cohortauto'), ''];
 } else {
     foreach ($userlist as $user) {
-        $link = new moodle_url('/user/profile.php', array('id' => $user->uid));
-        $data[] = array($user->usrname, '<a href="'.$link.'">'.get_string('userprofile', 'local_cohortauto').'</a>');
+        $link = new moodle_url('/user/profile.php', ['id' => $user->uid]);
+        $data[] = [$user->usrname, '<a href="' . $link . '">' . get_string('userprofile', 'local_cohortauto') . '</a>'];
         $total++;
     };
 };
@@ -76,7 +76,7 @@ $return = new moodle_url('/local/cohortauto/view.php');
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('viewcohort', 'local_cohortauto'));
 
-echo '<form action="'.$return.'" method="POST"><select name="cid">';
+echo '<form action="' . $return . '" method="POST"><select name="cid">';
 echo $selectoptions;
 echo '<input type="submit"></form><br />';
 

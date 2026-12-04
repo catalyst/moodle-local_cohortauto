@@ -43,23 +43,23 @@ $clist = (isset($_POST['clist'])) ? $_POST['clist'] : false;
 
 switch ($action) {
     case 'list':
-        $cohorts = $DB->get_records('cohort', array('contextid' => $context->id), 'name ASC');
-        $cohortlist = array();
+        $cohorts = $DB->get_records('cohort', ['contextid' => $context->id], 'name ASC');
+        $cohortlist = [];
 
         foreach ($cohorts as $cohort) {
             $cid = $cohort->id;
             $cname = format_string($cohort->name);
             $cohortlist[$cid]['name'] = $cname;
             $cohortlist[$cid]['component'] = $cohort->component;
-            $cohortlist[$cid]['count'] = $DB->count_records('cohort_members', array('cohortid' => $cid));
+            $cohortlist[$cid]['count'] = $DB->count_records('cohort_members', ['cohortid' => $cid]);
         }
 
-        $row = array();
-        $cell = array();
+        $row = [];
+        $cell = [];
         $rownum = 0;
 
         foreach ($cohortlist as $key => $val) {
-            $viewurl = new moodle_url('/local/cohortauto/view.php', array('cid' => $key));
+            $viewurl = new moodle_url('/local/cohortauto/view.php', ['cid' => $key]);
             $row[$rownum] = new html_table_row();
 
             switch ($val['component']) {
@@ -78,22 +78,22 @@ switch ($action) {
             $cell[3] = new html_table_cell();
             $cell[4] = new html_table_cell();
 
-            $cell[1]->text = '<input type="checkbox" name="clist[]" value="'.$key.'"> '.$val['name'];
+            $cell[1]->text = '<input type="checkbox" name="clist[]" value="' . $key . '"> ' . $val['name'];
             $cell[2]->text = ($val['component'] === '') ? '&mdash;' : $val['component'];
             $cell[3]->text = $val['count'];
-            $cell[4]->text = '<a href="'.$viewurl.'">'.get_string('userlink', 'local_cohortauto').'</a>';
+            $cell[4]->text = '<a href="' . $viewurl . '">' . get_string('userlink', 'local_cohortauto') . '</a>';
 
             $row[$rownum]->cells = $cell;
             $rownum++;
         }
 
         $table = new html_table();
-        $table->head = array(
+        $table->head = [
             get_string('heading_cohortname', 'local_cohortauto'),
             get_string('heading_component', 'local_cohortauto'),
             get_string('heading_count', 'local_cohortauto'),
-            get_string('heading_link', 'local_cohortauto')
-        );
+            get_string('heading_link', 'local_cohortauto'),
+        ];
         $table->width = '60%';
         $table->data = $row;
 
@@ -115,21 +115,21 @@ switch ($action) {
         echo '<input type="submit" name="submit" value="Submit">';
         echo '</form>';
         echo $OUTPUT->footer();
-    break;
+        break;
     case 'do':
         if ($clist) {
-            list($usql, $params) = $DB->get_in_or_equal($clist);
+            [$usql, $params] = $DB->get_in_or_equal($clist);
             $DB->set_field_select('cohort', 'component', 'local_cohortauto', 'id ' . $usql, $params);
         };
         redirect($returnurl);
-    break;
+        break;
     case 'restore':
         if ($clist) {
-            list($usql, $params) = $DB->get_in_or_equal($clist);
+            [$usql, $params] = $DB->get_in_or_equal($clist);
             $DB->set_field_select('cohort', 'component', '', 'id ' . $usql, $params);
         };
         redirect($returnurl);
-    break;
+        break;
     case 'delete':
         if ($clist) {
             set_time_limit(0);
@@ -143,7 +143,7 @@ switch ($action) {
             $delcurrent = 1;
 
             foreach ($clist as $cid) {
-                $cohort = $DB->get_record('cohort', array('contextid' => $context->id, 'id' => $cid));
+                $cohort = $DB->get_record('cohort', ['contextid' => $context->id, 'id' => $cid]);
                 cohort_delete_cohort($cohort);
                 $progress->update($delcurrent, $delcount, "{$delcurrent} / {$delcount}");
                 $delcurrent++;
@@ -154,7 +154,8 @@ switch ($action) {
         die();
     break;
     default:
-        redirect($returnurl,
+        redirect(
+            $returnurl,
             get_string('error_unknown_action', 'local_cohortauto', $action),
             \core\output\notification::NOTIFY_ERROR
         );

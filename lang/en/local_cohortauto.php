@@ -22,8 +22,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-$string['pluginname'] = 'Auto-cohort plugin';
 $string['plugindescription'] = 'This plugin provides a way to automatically add users into cohorts.';
+$string['pluginname'] = 'Auto-cohort plugin';
 
 // Admin strings.
 $string['label_cohortautotool'] = 'CohortAuto conversion operations';
